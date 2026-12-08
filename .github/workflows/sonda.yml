@@ -1,0 +1,59 @@
+# Workflow "Sonda Weightlifting" (versione 1) - SOLO LETTURA: non scrive nulla su Notion.
+# Si lancia a mano: Actions -> Sonda Weightlifting -> Run workflow.
+# Alla fine, nella pagina del lancio, in fondo c'e' "Artifacts" -> "rapporto-weightlifting" (file da scaricare).
+name: Sonda Weightlifting
+
+on:
+  workflow_dispatch:
+    inputs:
+      data_inizio:
+        description: "Prima data da leggere (AAAA-MM-GG). Scrivi solo il valore, es. 2025-01-01"
+        default: "2025-01-01"
+      prova_sito_iwf:
+        description: "true = una sola richiesta al sito IWF per vedere se risponde ai server di GitHub"
+        type: boolean
+        default: true
+
+concurrency: sonda-weightlifting      # un lancio alla volta
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Scarica il codice di questo repository
+        uses: actions/checkout@v4
+
+      - name: Prepara Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa il necessario
+        run: pip install -r requirements.txt
+
+      # Scarica SOLO la cartella event_data/IWF del progetto OpenWeightlifting (dati di pubblico dominio).
+      # Il ramo principale di quel repository si chiama "development".
+      - name: Scarica i risultati IWF da OpenWeightlifting
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse --branch development \
+            https://github.com/euanwm/OpenWeightlifting.git fonte
+          cd fonte
+          git sparse-checkout set event_data/IWF
+          echo "File di gare IWF scaricati: $(ls event_data/IWF | wc -l)"
+          echo "Ultimo aggiornamento della fonte: $(git log -1 --format=%cd)"
+
+      - name: Esegui la sonda
+        env:
+          CARTELLA_LOCALE: fonte/event_data/IWF
+          DATA_INIZIO: ${{ inputs.data_inizio }}
+          PROVA_SITO_IWF: ${{ inputs.prova_sito_iwf }}
+        run: python -u sonda_weightlifting.py
+
+      - name: Conserva il rapporto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapporto-weightlifting
+          path: rapporto/
+          if-no-files-found: warn
