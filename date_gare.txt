@@ -1,0 +1,26 @@
+# Ultimo giorno di ogni gara (la fonte OpenWeightlifting ha una sola data, di solito il primo giorno).
+# Formato:  event_id ; AAAA-MM-GG ; nome breve (facoltativo, solo promemoria)
+# Una gara che non e' qui usa la data della fonte e compare nel rapporto come [DA VERIFICARE].
+# Quando esce una gara nuova: aggiungi una riga (matita su GitHub -> Commit changes).
+# Date controllate da Claude l'8/12/2026 su siti delle federazioni, Wikipedia e giornali (scheda 73).
+619 ; 2025-04-21 ; Europei 2025 Chisinau
+620 ; 2025-04-28 ; Africani 2025 Moka
+618 ; 2025-05-05 ; Mondiali junior 2025 Lima
+621 ; 2025-05-15 ; Asiatici 2025 Jiangshan
+652 ; 2025-07-10 ; Asiatici junior 2025 Astana
+653 ; 2025-07-18 ; Panamericani 2025 Cali
+656 ; 2025-08-22 ; Africani junior 2025 Accra
+658 ; 2025-08-30 ; Commonwealth 2025 Ahmedabad
+660 ; 2025-08-30 ; Commonwealth junior 2025 Ahmedabad
+661 ; 2025-10-11 ; Mondiali 2025 Forde
+663 ; 2025-11-04 ; Europei junior 2025 Durres
+692 ; 2026-04-26 ; Europei 2026 Batumi
+686 ; 2026-05-02 ; Commonwealth junior 2026 Apia
+688 ; 2026-05-02 ; Oceania junior 2026 Apia
+689 ; 2026-05-02 ; Oceania 2026 Apia
+684 ; 2026-05-08 ; Mondiali junior 2026 Ismailia
+675 ; 2026-04-30 ; Panamericani 2026 Panama (la fonte dice 5/5: sbagliato)
+673 ; 2026-05-17 ; Asiatici 2026 Gandhinagar
+691 ; 2026-05-17 ; Africani 2026 Ismailia
+676 ; 2026-07-30 ; Giochi del Commonwealth 2026 Glasgow (pesi 26-30/7)
+700 ; 2026-11-08 ; Mondiali 2026 Ningbo
