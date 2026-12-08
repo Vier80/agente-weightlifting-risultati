@@ -1,0 +1,66 @@
+# Workflow "Agente Weightlifting" (versione 1)
+# Si lancia a mano: Actions -> Agente Weightlifting -> Run workflow.
+# dry_run = true (predefinito): prova, NON scrive su Notion. dry_run = false: scrive le righe nuove.
+# Alla fine, in fondo alla pagina del lancio: Artifacts -> "rapporto-weightlifting".
+name: Agente Weightlifting
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = prova (nessuna scrittura); false = scrive su Notion"
+        type: choice
+        options: ["true", "false"]
+        default: "true"
+      solo_gara:
+        description: "Facoltativo: event_id (es. 700) oppure un pezzo del nome. Scrivi SOLO il valore"
+        default: ""
+      data_inizio:
+        description: "Prima data da leggere (AAAA-MM-GG). Scrivi SOLO il valore"
+        default: "2025-01-01"
+
+concurrency: agente-weightlifting       # un lancio alla volta
+
+jobs:
+  agente:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Scarica il codice di questo repository
+        uses: actions/checkout@v4
+
+      - name: Prepara Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa il necessario
+        run: pip install -r requirements.txt
+
+      # Solo la cartella event_data/IWF di OpenWeightlifting (dati di pubblico dominio).
+      # Il ramo principale di quel repository si chiama "development".
+      - name: Scarica i risultati IWF da OpenWeightlifting
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse --branch development \
+            https://github.com/euanwm/OpenWeightlifting.git fonte
+          cd fonte
+          git sparse-checkout set event_data/IWF
+          echo "File di gare IWF: $(ls event_data/IWF | wc -l) · ultimo aggiornamento della fonte: $(git log -1 --format=%cd)"
+
+      - name: Esegui l'agente
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          SOLO_GARA: ${{ inputs.solo_gara }}
+          DATA_INIZIO: ${{ inputs.data_inizio }}
+          CARTELLA_LOCALE: fonte/event_data/IWF
+        run: python -u scrape_weightlifting_risultati.py
+
+      - name: Conserva il rapporto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapporto-weightlifting
+          path: rapporto/
+          if-no-files-found: warn
